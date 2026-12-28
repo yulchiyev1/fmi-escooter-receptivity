@@ -2,6 +2,7 @@
 const KO = {
   lab:"미래 모빌리티 인터랙션 랩", n1:"설문 내용", n2:"연구 과정", n3:"결과", n4:"팀",
   h1:"전동킥보드 이용자는 자율주행차를 어떻게 느낄까요?", sub:"부산 경성대학교 연구 프로젝트",
+  sup:"부산형 앵커(구 RISE) 지원", by:"지원", anchor:"부산형 앵커", by1:"부산형 앵커(구 RISE)는 부산시가 지역 대학과 함께 인재를 키우는 사업입니다. 이 프로젝트는 경성대학교 2026 외국인 유학생 Maker LAB 동아리 활동의 하나입니다.",
   go:"스크롤하면 출발합니다", you:"나", sdc:"자율주행차", per:"사람", bic:"자전거",
   eye:"사람이 운전하면 서로 눈을 마주칩니다", eye1:"한 번의 눈맞춤으로 누가 먼저 갈지 알 수 있을 때가 많습니다.",
   why:"이제 눈을 마주칠 운전자가 없습니다", why1:"완전자율주행차 안에는 아무도 없습니다. 그때 이용자는 무엇을 느낄까요? 저희는 여섯 가지를 묻습니다.",
@@ -45,6 +46,7 @@ const SITUATIONS = {
   "003N":["Intersection at night","밤의 교차로"]
 };
 for (const [k, f] of [["safe","safety"],["detect","detect"],["predict","predict"],["signal","signal"],["yield","yield"],["share","share"]]) { KO["f_" + k] = FACTORS[f][3]; KO["n_" + k] = FACTORS[f][2]; }
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches; if (!calm) document.documentElement.classList.add("anim");
 const $ = s => document.querySelector(s), texts = [...document.querySelectorAll("[data-t]")];
 const EN = Object.fromEntries(texts.map(e => [e.dataset.t, e.textContent]));
 let ko = false, data = null;
@@ -53,6 +55,9 @@ try { ko = localStorage.getItem("lang") === "ko"; } catch {}
 function render() {
   document.documentElement.lang = ko ? "ko" : "en";
   for (const e of texts) e.textContent = (ko ? KO : EN)[e.dataset.t];
+  if (!calm) for (const h of document.querySelectorAll("h1,h2")) { // each word rises out of its own line
+    const box = h.querySelector("a") || h; box.innerHTML = box.textContent.trim().split(/\s+/).map((w, i) => `<span class="w"><span style="--i:${i}">${w}</span></span>`).join(" ");
+  }
   $("#lang").textContent = ko ? "English" : "한국어"; $("#lang").lang = ko ? "en" : "ko";
   if (data) results();
 }
@@ -69,11 +74,26 @@ for (const box of document.querySelectorAll("[data-art]"))
     else new IntersectionObserver(([e]) => e.isIntersecting ? s.unpauseAnimations() : s.pauseAnimations()).observe(s);
   }).catch(() => {});
 
-// The study in numbers: one mark per paper, factor, statement and situation. The ones that were dropped fall away.
-const near = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { e.target.classList.add("in-view"); near.unobserve(e.target); } }, { threshold: .55 });
+// First appearance: words rise, drawings unroll like a road, lists arrive one after another. Each plays once.
+const arrive = new IntersectionObserver(l => {
+  let k = 0; for (const e of l) if (e.isIntersecting) { e.target.style.setProperty("--d", Math.min(k++, 9) * 85 + "ms"); e.target.classList.add("in-view"); arrive.unobserve(e.target); }
+}, { rootMargin: "0px 0px -12% 0px", threshold: .12 });
+if (!calm) for (const e of document.querySelectorAll("main h1,main h2,main h3,main p,main section [data-art],.steps dt,.steps dd,.team li,#wait b,#out")) { if (e.closest(".stage")) continue; e.classList.add("rv"); arrive.observe(e); }
+
+// The study in numbers: the marks are counted in, then the ones that were not chosen drop out and the number follows.
+const count = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { count.unobserve(e.target); play(e.target); } }, { threshold: .5 });
 for (const d of document.querySelectorAll("[data-of]")) {
   const of = +d.dataset.of, keep = +d.dataset.keep, drop = new Set(); for (let i = 0; drop.size < of - keep; i++) drop.add((i * 5 + 3) % of);
-  d.querySelector(".marks").innerHTML = Array.from({ length: of }, (_, i) => `<u${drop.has(i) ? ' class="out"' : ""} style="--i:${i}"></u>`).join(""); near.observe(d);
+  d.querySelector(".marks").innerHTML = Array.from({ length: of }, (_, i) => `<u${drop.has(i) ? ' class="out"' : ""}></u>`).join("");
+  if (!calm) { d.querySelector("b").textContent = 0; count.observe(d); }
+}
+function play(d) {
+  const of = +d.dataset.of, lost = of - d.dataset.keep, b = d.querySelector("b"), all = [...d.querySelectorAll("u")], out = all.filter(u => u.className === "out"), t0 = performance.now(), up = 700 + of * 9;
+  (function step(t) {
+    const n = Math.min(of, Math.ceil((t - t0) / up * of)), g = Math.max(0, Math.min(lost, Math.floor((t - t0 - up - 450) / 75)));
+    all.forEach((u, i) => { if (i < n) u.classList.add("on"); }); out.slice(0, g).forEach(u => u.classList.add("gone")); b.textContent = Math.max(0, n - g);
+    if (n < of || g < lost) requestAnimationFrame(step);
+  })(t0);
 }
 
 // Results. Every number comes from the Summary tab; nothing is typed in here.
