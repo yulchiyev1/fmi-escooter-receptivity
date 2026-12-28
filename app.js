@@ -2,12 +2,17 @@
 const KO = {
   lab:"미래 모빌리티 인터랙션 랩", n1:"설문 내용", n2:"연구 과정", n3:"결과", n4:"팀",
   h1:"전동킥보드 이용자는 자율주행차를 어떻게 느낄까요?", sub:"부산 경성대학교 연구 프로젝트",
-  why:"눈을 마주칠 운전자가 없습니다",
-  why1:"교차로에서 이용자와 운전자는 서로를 보고 누가 먼저 갈지 판단할 수 있습니다. 완전자율주행차에는 마주 볼 사람이 없습니다. 저희가 검토한 연구는 대부분 보행자와 자전거 이용자에게 이 문제를 물었습니다. 전동킥보드 이용자에게 물은 연구는 적습니다. 하지만 전동킥보드 이용자는 다릅니다.",
+  go:"스크롤하면 출발합니다", you:"나", sdc:"자율주행차", per:"사람", bic:"자전거",
+  eye:"사람이 운전하면 서로 눈을 마주칩니다", eye1:"한 번의 눈맞춤으로 누가 먼저 갈지 알 수 있을 때가 많습니다.",
+  why:"이제 눈을 마주칠 운전자가 없습니다", why1:"완전자율주행차 안에는 아무도 없습니다. 그때 이용자는 무엇을 느낄까요? 저희는 여섯 가지를 묻습니다.",
+  x_safe:"차가 가까이 있을 때 얼마나 편안하게 느끼는지 묻습니다.", x_detect:"차가 자신을 알아차렸다고 믿는지 묻습니다. 이 화면은 실제 센서 자료가 아닌 설명용 그림입니다.",
+  x_predict:"차가 다음에 어떻게 움직일지 알 수 있는지 묻습니다.", x_signal:"눈맞춤을 대신할 빛이나 표시를 원하는지 묻습니다.",
+  x_yield:"차가 자신을 먼저 보내 줄 것이라고 믿는지 묻습니다.", x_share:"이런 차가 다니는 길에서 계속 탈 것인지 묻습니다.",
+  gap:"대부분의 연구는 보행자와 자전거 이용자에게 묻습니다", gap1:"저희가 검토한 논문 중 전동킥보드 이용자에게 물은 연구는 적습니다. 하지만 전동킥보드 이용자는 다릅니다.",
   d1:"걷는 것보다 빠릅니다", d2:"차도와 보도를 오갑니다", d3:"감지하기 더 어렵습니다",
   goal:"전동킥보드 이용자가 완전자율주행차를 어떻게 느끼는지 측정하는 설문을 만들고 있습니다",
   goal1:"연구자, 차량 개발자, 도시 계획가를 위한 설문입니다.",
-  six:"여섯 가지를 묻습니다", sit:"열두 가지 교통 상황도 판단합니다",
+  sit:"열두 가지 교통 상황도 판단합니다",
   sit1:"각 상황은 위에서 내려다본 간단한 그림입니다. 이용자는 차량이 자신을 알아차렸는지, 다음에 어떻게 할지를 얼마나 확신하는지 답합니다.",
   s0:"예: 당신은 직진하고, 자율주행차(AV)는 우회전하려고 합니다.", q1:"당신을 알아차렸을까요?", q2:"당신에게 양보할까요?", bus:"열두 가지 중 두 가지는 부산의 상황입니다",
   s1:"가파르고 좁은 산복도로", s2:"정류장에 들어오는 자율주행 버스",
@@ -39,6 +44,7 @@ const SITUATIONS = {
   "304":["Bus moving into its stop","정류장으로 들어가는 버스"],
   "003N":["Intersection at night","밤의 교차로"]
 };
+for (const [k, f] of [["safe","safety"],["detect","detect"],["predict","predict"],["signal","signal"],["yield","yield"],["share","share"]]) { KO["f_" + k] = FACTORS[f][3]; KO["n_" + k] = FACTORS[f][2]; }
 const $ = s => document.querySelector(s), texts = [...document.querySelectorAll("[data-t]")];
 const EN = Object.fromEntries(texts.map(e => [e.dataset.t, e.textContent]));
 let ko = false, data = null;
@@ -48,7 +54,6 @@ function render() {
   document.documentElement.lang = ko ? "ko" : "en";
   for (const e of texts) e.textContent = (ko ? KO : EN)[e.dataset.t];
   $("#lang").textContent = ko ? "English" : "한국어"; $("#lang").lang = ko ? "en" : "ko";
-  $("#flist").innerHTML = Object.values(FACTORS).map(f => `<li><b>${f[ko ? 3 : 1]}</b><span>${f[ko ? 2 : 0]}</span></li>`).join("");
   if (data) results();
 }
 $("#lang").onclick = () => { ko = !ko; try { localStorage.setItem("lang", ko ? "ko" : "en"); } catch {} render(); };
@@ -63,6 +68,13 @@ for (const box of document.querySelectorAll("[data-art]"))
     if (still) { s.pauseAnimations(); s.setCurrentTime(+s.dataset.hold); }
     else new IntersectionObserver(([e]) => e.isIntersecting ? s.unpauseAnimations() : s.pauseAnimations()).observe(s);
   }).catch(() => {});
+
+// The study in numbers: one mark per paper, factor, statement and situation. The ones that were dropped fall away.
+const near = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { e.target.classList.add("in-view"); near.unobserve(e.target); } }, { threshold: .55 });
+for (const d of document.querySelectorAll("[data-of]")) {
+  const of = +d.dataset.of, keep = +d.dataset.keep, drop = new Set(); for (let i = 0; drop.size < of - keep; i++) drop.add((i * 5 + 3) % of);
+  d.querySelector(".marks").innerHTML = Array.from({ length: of }, (_, i) => `<u${drop.has(i) ? ' class="out"' : ""} style="--i:${i}"></u>`).join(""); near.observe(d);
+}
 
 // Results. Every number comes from the Summary tab; nothing is typed in here.
 function read(csv) {

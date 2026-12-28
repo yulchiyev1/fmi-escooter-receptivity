@@ -1,6 +1,6 @@
 # E-scooter riders and self-driving cars
 
-Website of the research project by the Future Mobility Interaction Lab, Kyungsung University, Busan. Plain HTML, CSS and JavaScript, no build step. English and Korean.
+Website of the research project by the Future Mobility Interaction Lab, Kyungsung University, Busan. Plain HTML, CSS and JavaScript, no build step. The 3D ride is in `ride.js` and uses three.js 0.180.0, kept in `vendor/`. A browser without WebGL shows a flat drawing instead, and the ride stands still for people who ask for reduced motion. English and Korean.
 
 ## Run it
 `python3 -m http.server` in this folder, then open http://localhost:8000

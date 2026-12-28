@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>E-scooter riders and self-driving cars</title>
-<meta name="claude:search" content="Website of a university research project on how e-scooter riders feel about fully autonomous vehicles. Animated top-down road drawings, the six factors measured, how the study works, a results section that fills in from a summary table, and the team. English and Korean.">
+<meta name="claude:search" content="Website of a university research project on how e-scooter riders feel about fully autonomous vehicles. It opens with a 3D ride through a stylised Busan that the visitor drives by scrolling: sunset, night and morning, a driver who disappears, and a scene for each of the six factors measured. Then how the study works, results and the team. English and Korean.">
 <meta name="description" content="A research project by the Future Mobility Interaction Lab at Kyungsung University, Busan.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -16,14 +16,26 @@
  <button id="lang" type="button" lang="ko">한국어</button>
 </div></header>
 <main>
-<section class="hero">
- <div class="words"><div class="in"><h1 data-t="h1">How do e-scooter riders feel about self-driving cars?</h1><p data-t="sub">A research project at Kyungsung University, Busan</p></div></div>
- <div class="art" data-art="night"></div>
-</section>
+<div id="ride">
+ <div class="stage" aria-hidden="true"><div class="still" data-art="night"></div><canvas></canvas><div class="shade"></div>
+  <span class="tag you" data-tag="you" data-t="you">YOU</span><span class="tag car" data-tag="car" data-t="sdc">SELF-DRIVING CAR</span>
+  <span class="tag seen" data-tag="person" data-t="per">PERSON</span><span class="tag seen" data-tag="person2" data-t="per">PERSON</span><span class="tag seen" data-tag="bicycle" data-t="bic">BICYCLE</span><span class="tag what" data-tag="what">?</span><span class="tag big" data-tag="q">?</span>
+  <div class="dash"><b id="speed">0</b> km/h</div>
+ </div>
+ <section class="ch hero"><div class="in"><h1 data-t="h1">How do e-scooter riders feel about self-driving cars?</h1><p data-t="sub">A research project at Kyungsung University, Busan</p><p class="go" data-t="go">Scroll to ride</p></div></section>
+ <section class="ch"><div class="in"><h2 data-t="eye">With a human driver, you look at each other</h2><p data-t="eye1">One glance is often enough to work out who goes first.</p></div></section>
+ <section class="ch"><div class="in"><h2 data-t="why">Now there is no driver to look at</h2><p data-t="why1">A fully autonomous vehicle has nobody inside. So what does a rider feel? We ask about six things.</p></div></section>
+ <section class="ch" id=factors><div class="in"><h2 data-t="f_safe">Do I feel safe?</h2><p><b data-t="n_safe">Perceived safety</b><br><span data-t="x_safe">How calm a rider feels when the car is close.</span></p></div></section>
+ <section class="ch"><div class="in"><h2 data-t="f_detect">Does it see me?</h2><p><b data-t="n_detect">Detectability</b><br><span data-t="x_detect">Whether a rider believes the car has noticed them. This view is an illustration, not real sensor data.</span></p></div></section>
+ <section class="ch"><div class="in"><h2 data-t="f_predict">Can I tell what it will do?</h2><p><b data-t="n_predict">Predictability</b><br><span data-t="x_predict">Whether a rider can work out the car’s next move.</span></p></div></section>
+ <section class="ch"><div class="in"><h2 data-t="f_signal">Do I need a signal from it?</h2><p><b data-t="n_signal">Need for signals</b><br><span data-t="x_signal">Whether a rider wants a light or a sign in place of eye contact.</span></p></div></section>
+ <section class="ch"><div class="in"><h2 data-t="f_yield">Will it give way?</h2><p><b data-t="n_yield">Yielding trust</b><br><span data-t="x_yield">Whether a rider believes the car will let them go first.</span></p></div></section>
+ <section class="ch"><div class="in"><h2 data-t="f_share">Would I share the road with it?</h2><p><b data-t="n_share">Willingness to share the road</b><br><span data-t="x_share">Whether a rider would keep riding where these cars drive.</span></p></div></section>
+</div>
 
-<section><div class="in">
- <h2 data-t="why">There is no driver to look at</h2>
- <p class="lead" data-t="why1">At a crossing, a rider and a human driver can look at each other and work out who goes first. A fully autonomous vehicle has nobody inside to look at. Most studies we reviewed ask pedestrians and cyclists about this. Only a few ask e-scooter riders, and riders are different.</p>
+<section id="gap"><div class="in">
+ <h2 data-t="gap">Most studies ask pedestrians and cyclists</h2>
+ <p class="lead" data-t="gap1">Of the papers we reviewed, only a few ask e-scooter riders. But riders are different.</p>
  <div class="three">
   <div><div data-art="fast"></div><h3 data-t="d1">Faster than walking</h3></div>
   <div><div data-art="both"></div><h3 data-t="d2">On the road and the sidewalk</h3></div>
@@ -34,11 +46,6 @@
 <section class="goal"><div class="in">
  <h2 data-t="goal">We are building a questionnaire that measures how e-scooter riders feel about fully autonomous vehicles</h2>
  <p class="lead" data-t="goal1">It is meant for researchers, vehicle developers and city planners.</p>
-</div></section>
-
-<section id="factors"><div class="in">
- <h2 data-t="six">Six things we ask about</h2>
- <ul class="factors" id="flist"></ul>
 </div></section>
 
 <section class="stone"><div class="in">
@@ -56,10 +63,10 @@
 <section id="study"><div class="in">
  <h2 data-t="st">From papers to a survey</h2>
  <div class="nums">
-  <div><b>62</b><span data-t="k1">papers reviewed</span></div>
-  <div><b>6</b><span data-t="k2">factors, chosen from 8</span></div>
-  <div><b>31</b><span data-t="k3">statements, chosen from 42</span></div>
-  <div><b>12</b><span data-t="k4">traffic situations, chosen from 26</span></div>
+  <div data-keep="62" data-of="62"><b>62</b><span data-t="k1">papers reviewed</span><i class="marks"></i></div>
+  <div data-keep="6" data-of="8"><b>6</b><span data-t="k2">factors, chosen from 8</span><i class="marks"></i></div>
+  <div data-keep="31" data-of="42"><b>31</b><span data-t="k3">statements, chosen from 42</span><i class="marks"></i></div>
+  <div data-keep="12" data-of="26"><b>12</b><span data-t="k4">traffic situations, chosen from 26</span><i class="marks"></i></div>
  </div>
  <dl class="steps">
   <dt class="done" data-t="p1">Done</dt><dd data-t="p1d">The questionnaire and the online survey, in Korean and English</dd>
@@ -82,5 +89,6 @@
 <footer><div class="in"><span data-t="foot">Future Mobility Interaction Lab, Maker LAB, Kyungsung University, Busan</span></div></footer>
 <script src="config.js"></script>
 <script src="app.js"></script>
+<script type="module" src="ride.js" onerror="document.querySelector('.stage').classList.add('flat')"></script>
 </body>
 </html>
